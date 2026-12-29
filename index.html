@@ -16,7 +16,7 @@ html,body{overscroll-behavior-y:contain}#tabs{gap:6px;margin:14px 0 8px}#tabs bu
 <p>账号仅存本机，不自动同步。清除网站数据或忘记解锁密码，可能丢失记录。</p></section>
 <div hidden id=desk><header><h1>我的账号</h1><button id=lock>锁定</button><button class=primary id=add>＋ 添加账号</button></header>
 <div class=row><input type=search placeholder="搜索名称或账号" id=q autocomplete=off><button id=wechat>微信导入</button></div><nav id=tabs aria-label="账号分类"></nav><button id=batch>批量归类</button><div hidden class=row id=bulk><div class=row><select aria-label="选择分类" id=bulkGroup></select><button type=button id=bulkGroupNew>＋ 新分类</button></div><button class=primary id=move>移动</button></div><div id=list></div>
-<details class=wide><summary>使用说明</summary><p>仅存本机，闲置 3 分钟后自动锁定。剪贴板可能保留复制的内容。</p><button id=merge>导入旧版文件</button></details></div>
+<nav><button id=direct>直接导出</button><button id=merge>导入文件</button></nav><details class=wide><summary>使用说明</summary><p>仅存本机，闲置 3 分钟后自动锁定。剪贴板可能保留复制的内容。</p><p>新导出的 JSON 文件包含明文密码。旧版 .vault 文件仍需原备份口令。</p></details></div>
 <input type=file hidden id=file>
 <dialog id=modal><form id=edit autocomplete=off><h2 id=heading></h2>
 <label for=site>名称</label><input id=site required placeholder="例如 家里 Wi-Fi">
@@ -47,7 +47,7 @@ const o=JSON.parse(str);if(o.version!==1||bytes(o.s).length!==16||bytes(o.iv).le
 const k=resumeKey||await derive(p,o.s),plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes(o.iv)},k,bytes(o.data)),data=JSON.parse(new TextDecoder().decode(plain));
 if(!Array.isArray(data)||!data.every(r=>['site','user','pw','owner','note'].every(f=>typeof r[f]==='string')&&['自己','共同'].includes(r.owner)))throw Error();
 return {k,s:o.s,data}}
-let device,db,promptInstall,pendingFile;
+let device,db,promptInstall;
 function deviceKey(){
 return new Promise((resolve,reject)=>{
  const req=indexedDB.open('double-key-mobile',1);
@@ -155,7 +155,7 @@ const count=Number(localStorage.getItem(store+'fail'))+1;
 localStorage.setItem(store+'fail',count);
 if(count>=5)localStorage.setItem(store+'wait',Date.now()+30000);
 $('master').value='';return tell(count>=5?'请等 30 秒后再试':'密码错误或本机数据损坏')}
-if(id!==session)return;localStorage.removeItem(store+'fail');key=a.k;salt=a.s;rows=a.data;if(pendingFile){transfer(pendingFile);pendingFile=null}$('gate').hidden=true;$('desk').hidden=false;touch();render()}
+if(id!==session)return;localStorage.removeItem(store+'fail');key=a.k;salt=a.s;rows=a.data;$('gate').hidden=true;$('desk').hidden=false;touch();render()}
 else{const s=b64(random(16)),k=await derive(p,s);if(id===session)await save([],k,s)}
 $('login').reset()})
 function node(tag,t){const n=document.createElement(tag);n.textContent=t;return n}
@@ -235,17 +235,53 @@ incoming=str;$('transfer').reset();
 $('pass').minLength=12;$('action').textContent='导入旧版文件';
 $('info').textContent='请输入旧文件的备份口令或旧版主密码。已有记录会保留，重复项会跳过。';
 $('box').showModal()}
+function exportText(records){
+ return JSON.stringify({format:'double-key-portable',version:1,accounts:records.map(r=>({site:r.site,user:r.user,pw:r.pw,group:groupOf(r)}))},null,2)
+}
+function mergedRecords(existing,records){
+ if(!Array.isArray(records)||!records.length)throw Error();
+ const id=r=>JSON.stringify([r.site,r.user,r.pw]);
+ const data=existing.slice(),seen=new Set(existing.map(id));
+ for(const r of records){
+  if(!r||!['site','user','pw'].every(k=>typeof r[k]==='string')||!r.site.trim()||!r.pw||('group' in r&&(typeof r.group!=='string'||r.group.length>12||r.group==='全部')))throw Error();
+  if(seen.has(id(r)))continue;
+  seen.add(id(r));data.push({site:r.site,user:r.user,pw:r.pw,group:groupOf(r),owner:'自己',note:''})
+ }
+ return data
+}
+async function importRecords(records){
+ const data=mergedRecords(rows,records),n=data.length-rows.length;
+ if(!n){tell('全部记录已存在，无需重复导入');return true}
+ if(!confirm('导入 '+n+' 条账号及分类，跳过 '+(records.length-n)+' 条重复记录。已有账号不会被覆盖，继续吗？'))return false;
+ $('q').value='';groupMode=false;picked.clear();activeGroup='全部';await save(data);tell('已导入 '+n+' 条账号');return true
+}
+$('direct').onclick=()=>{
+ if(!key||busy)return;
+ if(!rows.length)return tell('还没有可导出的账号');
+ if(!confirm('导出全部 '+rows.length+' 条账号及分类？文件没有加密，拿到文件的人可以直接看到所有密码。请只保存到安全的私人位置。'))return;
+ const url=URL.createObjectURL(new Blob([exportText(rows)],{type:'application/json'}));
+ const a=document.createElement('a');a.href=url;a.download='双钥-明文-'+Date.now()+'.json';
+ document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000)
+};
 $('merge').onclick=()=>$('file').click();
-$('file').onchange=async()=>{const f=$('file').files[0];$('file').value='';if(f){const str=await f.text();if(!str)return tell('文件为空');if(!key){pendingFile=str;return tell('解锁后继续导入')}transfer(str)}};
+$('file').onchange=async()=>{
+ const f=$('file').files[0],id=session;$('file').value='';
+ if(!f||busy||!key)return;
+ busy=true;
+ try{
+  const str=await f.text();if(!key||session!==id)return;
+  const file=JSON.parse(str);
+  if(file.version!==1)throw Error();
+  if(file.format==='double-key-portable')await importRecords(file.accounts);
+  else if(file.s&&file.iv&&file.data)transfer(str);
+  else throw Error()
+ }catch{tell('导入失败，请检查双钥文件和本机剩余空间')}finally{busy=false}
+};
 $('back').onclick=()=>$('box').close();$('box').onclose=()=>$('transfer').reset();
 submit('transfer',async()=>{
 const p=v('pass'),id=session;
 const a=await openFile(incoming,p);if(id!==session)return;
-const data=rows.slice();for(const r of a.data)if(!data.some(x=>['site','user','pw'].every(f=>x[f]===r[f])))data.push({...r,owner:'自己',note:''});
-if(!confirm('导入 '+(data.length-rows.length)+' 条记录？仅导入名称、账号和密码。'))return;
-$('q').value='';groupMode=false;picked.clear();activeGroup='全部';await save(data);tell('已导入')
-$('box').close()});
-
+if(await importRecords(a.data))$('box').close()});
 document.addEventListener('visibilitychange',checkIdle);
 addEventListener('pageshow',checkIdle);
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();promptInstall=e});

@@ -6,7 +6,7 @@
 #wechat{white-space:nowrap}#chat{max-height:90dvh;padding:22px}#chat textarea{resize:vertical;min-height:180px}#preview label{display:flex;align-items:center;gap:10px;margin:0}#preview input{width:20px;height:20px;accent-color:#126653;flex-shrink:0}#preview small{color:#9c4308}#preview article{padding:12px;margin:8px 0}#preview .grow{white-space:pre-wrap;min-width:0}#chat nav{position:sticky;bottom:0;background:white;padding:8px 0}#chat nav button{padding:10px}#q{width:0;flex:1}
 html,body{overscroll-behavior-y:contain}#tabs{gap:6px;margin:14px 0 8px}#tabs button,#batch{font-size:13px;border-radius:22px;padding:8px 12px;overflow-wrap:anywhere}#tabs button[aria-pressed=true]{background:#126653;color:white}#batch{background:transparent;color:#126653;padding-left:3px}select{flex:1}#bulk{padding:10px 0}#bulk .row{flex:1}#list input[type=checkbox]{width:20px;height:20px;accent-color:#126653}article{margin-top:10px}article small{overflow-wrap:anywhere}#chatGroupBox{margin:10px 0}#tabs button{max-width:100%}
 #manage{background:transparent;font-size:13px;color:#126653}#groupList .row{padding:7px 0;border-bottom:1px solid #edf3ef;overflow-wrap:anywhere}#autoClip{width:18px;height:18px;accent-color:#126653;margin:0}#clipNotice{background:#e2efe6;border-radius:14px;padding:10px;margin-top:10px}#clipStatus:empty{display:none}#autoLabel{margin:10px 0;font-weight:500}#clipStatus{color:#9c4308}
-</style>
+#clipNotice{position:sticky;top:6px;z-index:2;box-shadow:0 3px 15px #21433414}#clipStatus{color:#164b40}#chatStatus:empty{display:none}</style>
 <main><header><b>双钥 &nbsp; <small>家庭密码本</small></b><button id=install>安装到桌面</button></header><p id=guide hidden>请用安卓 Chrome 打开此网址，点右上角 ⋮，选择「添加到主屏幕」→「安装」。若在微信内，请先选择「在浏览器打开」。</p>
 <section id=gate>
 <svg width="140" height="94" viewBox="0 0 140 94"><circle cx="70" cy="47" r="46" fill="#ebf4ed"/><g fill="none" stroke-width="8" stroke-linecap="round"><path stroke="#d99743" d="M83 40L48 75m8-8-8-8m15 1-7-7M106 29a13 13 0 1 1-26 0 13 13 0 1 1 26 0"/><path stroke="#186654" d="M57 40l35 35m-8-8 8-8m-15 1 7-7M60 29a13 13 0 1 1-26 0 13 13 0 1 1 26 0"/></g></svg>
@@ -16,8 +16,8 @@ html,body{overscroll-behavior-y:contain}#tabs{gap:6px;margin:14px 0 8px}#tabs bu
 <button class="primary wide" id=enter></button></form>
 <p>账号仅存本机，不自动同步。清除网站数据或忘记解锁密码，可能丢失记录。</p></section>
 <div hidden id=desk><header><h1>我的账号</h1><button id=lock>锁定</button><button class=primary id=add>＋ 添加账号</button></header>
-<div class=row><input type=search placeholder="搜索名称或账号" id=q autocomplete=off><button id=wechat>微信导入</button></div><div id=clipNotice class=row hidden><span class=grow>剪贴板里可能有新账号</span><button id=clipGo class=primary>预览</button><button id=clipSkip>忽略</button></div><nav id=tabs aria-label="账号分类"></nav><button id=manage>管理分类</button><button id=batch>批量归类</button><div hidden class=row id=bulk><div class=row><select aria-label="选择分类" id=bulkGroup></select><button type=button id=bulkGroupNew>＋ 新分类</button></div><button class=primary id=move>移动</button></div><div id=list></div>
-<label id=autoLabel class=row><input type=checkbox id=autoClip>自动识别剪贴板</label><small>开启后，解锁或切回应用时在本机读取剪贴板，仅提示预览。</small><p id=clipStatus role=status></p><nav><button id=direct>直接导出</button><button id=merge>导入文件</button></nav><details class=wide><summary>使用说明</summary><p>仅存本机，闲置 3 分钟后自动锁定。剪贴板可能保留复制的内容。</p><p>新导出的 JSON 文件包含明文密码。旧版 .vault 文件仍需原备份口令。</p></details></div>
+<div class=row><input type=search placeholder="搜索名称或账号" id=q autocomplete=off><button id=wechat>微信导入</button></div><label id=autoLabel class=row><input type=checkbox id=autoClip>自动识别剪贴板<small>切回时本机读取</small></label><div id=clipNotice class=row hidden><span class=grow role=status id=clipStatus></span><button id=clipGo class=primary>预览</button><button id=clipSkip>忽略</button></div><nav id=tabs aria-label="账号分类"></nav><button id=manage>管理分类</button><button id=batch>批量归类</button><div hidden class=row id=bulk><div class=row><select aria-label="选择分类" id=bulkGroup></select><button type=button id=bulkGroupNew>＋ 新分类</button></div><button class=primary id=move>移动</button></div><div id=list></div>
+<nav><button id=direct>直接导出</button><button id=merge>导入文件</button></nav><details class=wide><summary>使用说明</summary><p>仅存本机，闲置 3 分钟后自动锁定。剪贴板可能保留复制的内容。</p><p>新导出的 JSON 文件包含明文密码。旧版 .vault 文件仍需原备份口令。</p></details></div>
 <input type=file hidden id=file>
 <dialog id=modal><form id=edit autocomplete=off><h2 id=heading></h2>
 <label for=site>名称</label><input id=site required placeholder="例如 家里 Wi-Fi">
@@ -30,7 +30,7 @@ html,body{overscroll-behavior-y:contain}#tabs{gap:6px;margin:14px 0 8px}#tabs bu
 邮箱 user=demo pwd=abc123
 网盘 | demo | abc123
 购物，demo，abc123
-也可以分三行写名称、账号、密码。无标签时建议用空行分组，账号请包含字母或数字。</p></details><button class=wide id=pasteClip>粘贴识别</button><label for=chatText>粘贴聊天记录</label><textarea id=chatText autocomplete=off autocorrect=off spellcheck=false placeholder="爱奇艺&#10;账号：手机号或邮箱&#10;密码：对应密码"></textarea></div>
+也可以分三行写名称、账号、密码。无标签时建议用空行分组，账号请包含字母或数字。</p></details><button class=wide id=pasteClip>粘贴识别</button><p id=chatStatus role=status></p><label for=chatText>粘贴聊天记录</label><textarea id=chatText autocomplete=off autocorrect=off spellcheck=false placeholder="爱奇艺&#10;账号：手机号或邮箱&#10;密码：对应密码"></textarea></div>
 <p id=report role=status></p><div hidden id=chatGroupBox><label for=chatGroup>选中账号的分类</label><div class=row><select aria-label="选择分类" id=chatGroup></select><button type=button id=chatGroupNew>＋ 新分类</button></div></div><div id=preview></div><nav><button id=quitChat>取消</button><button id=scan>识别并预览</button><button class=primary hidden id=applyChat></button></nav></dialog><div role=status id=msg popover=manual></div></main>
 <script>
 'use strict';
@@ -381,6 +381,7 @@ function classify(items,existing){
  return unique
 }
 function resetChat(){
+ $('chatStatus').textContent='';
  $('chatGroupBox').hidden=true;
  $('chatText').value='';$('preview').replaceChildren();$('report').textContent='';
  $('applyChat').hidden=true;$('source').hidden=false;$('scan').textContent='识别并预览';
@@ -452,51 +453,78 @@ $('manage').onclick=()=>{manageGroups();$('manager').showModal()};
 $('doneGroups').onclick=()=>$('manager').close();
 $('manager').onclose=()=>$('groupList').replaceChildren();
 const autoKey=store+'-clipboard';
-let lastClip='',reading=false,clipTimer,clipRun=0;
+let reading=false,clipTimer,clipRun=0,clipText='',clipExpiry;
 function clearClip(){
- clearTimeout(clipTimer);clipRun++;lastClip='';$('clipNotice').hidden=true;
- $('clipStatus').textContent=''
+ clearTimeout(clipTimer);clearTimeout(clipExpiry);clipRun++;reading=false;clipText='';
+ $('clipNotice').hidden=true;$('clipStatus').textContent='';$('chatStatus').textContent=''
 }
-function scheduleRead(){
+function clipHint(msg,text=''){
+ clearTimeout(clipExpiry);clipText=text;
+ $('clipNotice').hidden=false;$('clipStatus').textContent=msg;
+ $('clipGo').textContent=text?'预览':'点此识别';
+ if($('chat').open)$('chatStatus').textContent=msg;
+ if(text)clipExpiry=setTimeout(()=>{clipText='';$('clipGo').textContent='重新识别'},30000)
+}
+function scheduleRead(attempt=0){
  clearTimeout(clipTimer);
- if(key&&!document.hidden&&$('autoClip').checked)clipTimer=setTimeout(()=>readClip(false),300)
+ if(!key||document.hidden||!$('autoClip').checked)return;
+ clipTimer=setTimeout(()=>{
+  if(!key||document.hidden||!$('autoClip').checked||reading)return;
+  if(!document.hasFocus()||busy){
+   if(attempt<5)scheduleRead(attempt+1);
+   else clipHint('页面尚未就绪，请点一下识别。');
+   return
+  }
+  readClip(false)
+ },attempt?400:160)
+}
+function previewClip(text){
+ if(!$('chat').open)$('wechat').click();
+ if($('source').hidden)return;
+ $('chatText').value+=(v('chatText')?'\n':'')+text;
+ clearClip();$('scan').click()
 }
 async function readClip(manual){
- if(reading||!key||document.hidden||(!manual&&(!$('autoClip').checked||document.querySelector('dialog[open]')||busy||!document.hasFocus())))return;
+ if(!key||document.hidden||(!manual&&(!$('autoClip').checked||reading)))return;
+ if(document.querySelector('dialog[open]')&&!$('chat').open)return;
+ if($('chat').open&&$('source').hidden)return;
+ clearClip();
  const id=session,run=clipRun;
  reading=true;
+ const valid=()=>key&&id===session&&run===clipRun&&!document.hidden;
  try{
-  const text=await navigator.clipboard.readText();
-  if(!key||id!==session||run!==clipRun||document.hidden)return;
-  if(manual){
-   if(!$('chat').open)return;
-   if(!text.trim())return tell('剪贴板为空');
-   $('chatText').value+=(v('chatText')?'\n':'')+text;
-   $('scan').click();return
-  }
-  if(text.length>200000||!text.trim()){ $('clipNotice').hidden=true;return }
-  const digest=b64(new Uint8Array(await crypto.subtle.digest('SHA-256',enc.encode(text))));
-  if(!key||id!==session||run!==clipRun||document.hidden||document.querySelector('dialog[open]'))return;
-  $('clipStatus').textContent='';
-  if(digest===lastClip)return;
-  lastClip=digest;$('clipNotice').hidden=true;
-  const found=classify(parseChat(text).out,rows).filter(i=>!i.x.review||text.includes('\n')||/[|｜\t]/.test(text));
-  if(!found.length)return;
-  $('clipNotice').hidden=false
+  if(!navigator.clipboard?.readText)throw Error();
+  const text=await Promise.race([navigator.clipboard.readText(),new Promise((_,reject)=>setTimeout(reject,6500))]);
+  if(!valid())return;
+  if(!text.trim())return clipHint('剪贴板没有文字，请先复制账号信息。');
+  if(text.length>200000)return clipHint('文字太长，请分批复制。');
+  if(manual&&$('chat').open)return previewClip(text);
+  const records=parseChat(text).out,found=classify(records,rows);
+  if(!records.length)return clipHint('没识别到完整账号，请一起复制名称、账号和密码。');
+  if(!found.length)return clipHint('剪贴板中的账号已保存，无需重复导入。');
+  if(manual||($('chat').open&&!v('chatText')))return previewClip(text);
+  clipHint('识别到 '+found.length+' 条待核对的账号',text);
+  if(!$('chat').open)tell('剪贴板有新账号，点「预览」核对')
  }catch{
-  if(run!==clipRun||id!==session)return;
-  if(manual)tell('浏览器未允许读取，请长按输入框粘贴');
-  else $('clipStatus').textContent='自动读取受限，请在微信导入中点「粘贴识别」或手动粘贴。'
- }finally{reading=false}
+  if(!valid())return;
+  if(manual){
+   if(!$('chat').open)$('wechat').click();
+   $('chatStatus').textContent='浏览器限制读取，请长按下方输入框粘贴。';
+   $('chatText').focus()
+  }else clipHint('自动读取受限，请点「点此识别」并允许粘贴。')
+ }finally{if(run===clipRun)reading=false}
 }
 $('autoClip').checked=localStorage.getItem(autoKey)==='yes';
 $('autoClip').onchange=()=>{
  clearClip();localStorage.setItem(autoKey,$('autoClip').checked?'yes':'no');
  if($('autoClip').checked)readClip(false)
 };
-$('clipGo').onclick=()=>{$('clipNotice').hidden=true;$('wechat').click();readClip(true)};
-$('clipSkip').onclick=()=>$('clipNotice').hidden=true;
+$('clipGo').onclick=()=>clipText?previewClip(clipText):readClip(true);
+$('clipSkip').onclick=clearClip;
 $('pasteClip').onclick=()=>readClip(true);
-addEventListener('focus',scheduleRead);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)scheduleRead()});
+$('chatText').addEventListener('paste',()=>setTimeout(()=>{
+ if(key&&$('chat').open&&!$('source').hidden&&parseChat(v('chatText')).out.length)$('scan').click()
+},0));
+for(const event of ['focus','pageshow'])addEventListener(event,()=>scheduleRead());
+document.addEventListener('visibilitychange',()=>{if(document.hidden)clearClip();else scheduleRead()});
 </script></html>

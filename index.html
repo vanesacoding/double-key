@@ -1,1 +1,143 @@
-<!doctype html><html lang=zh-CN><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>双钥 · 家庭密码本</title><style>body{margin:12vh auto;width:min(86%,550px);font:17px/1.9 system-ui;color:#164b40;background:#f6f5ef}a{display:inline-block;background:#126653;color:white;text-decoration:none;padding:12px 24px;border-radius:14px}small{display:block;margin-top:30px}</style><b>双钥　/　家庭密码本</b><h1>家里的账号，一搜就到。</h1><p>用名称、账号或备注查找密码。把两个人都要用的账号标为「共同」，就能单独加密导出。</p><a href="vault.html" download>下载离线密码本 ↓</a><p>在电脑上把文件放到固定位置，用 Chrome 或 Edge 打开。请始终使用同一浏览器和个人资料，避免无痕模式。</p><small>此页只提供下载。数据保存在浏览器中，网页文件本身不含记录。请另存加密备份，妥善保管主密码。两台设备不会自动同步。</small></html>
+<!doctype html><html lang=zh-CN><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><link rel=manifest href="./app.webmanifest"><link rel=apple-touch-icon href="./key192.png"><meta name=theme-color content="#126653"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'; worker-src 'self'; manifest-src 'self'; img-src 'self'">
+<title>双钥 · 家庭密码本</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:16px/1.65 system-ui;color:#183f39;background:#f6f5ef}main{width:min(860px,92%);margin:5vh auto}header,.row,nav{display:flex;align-items:center;gap:9px;flex-wrap:wrap}header{justify-content:space-between;margin-bottom:28px}b{font-size:21px}small,p{color:#536e67;font-size:14px}section,dialog,article{background:white;border:1px solid #dee6dd;border-radius:22px;padding:clamp(20px,4vw,36px);box-shadow:0 10px 35px #14362c08}section,dialog{width:min(100%,455px);margin:auto;color:inherit}section{margin-top:7vh}dialog::backdrop{background:#062a2470}h1,h2{margin:6px 0;font-size:26px}input,textarea,select,button{font:inherit;color:inherit;border:1px solid #cddbd4;border-radius:12px;padding:11px;background:white;min-width:0}input,textarea,select,.wide{width:100%}label{display:block;margin:14px 0 6px;font-size:14px;font-weight:600}button{cursor:pointer;background:#edf3ef;border:0;padding:10px 15px;font-size:14px;font-weight:600}button:hover{filter:brightness(.94)}.primary{background:#126653;color:white}.wide,nav,article{margin-top:16px}.row input,.grow{flex:1}article{padding:18px;overflow-wrap:anywhere}article strong{font-size:19px}article small{display:block}#msg{position:fixed;bottom:5%;left:50%;transform:translateX(-50%);background:#183f39;color:white;padding:12px 20px;border-radius:15px;width:max-content;max-width:90%;pointer-events:none}#msg:empty,[hidden]{display:none!important}svg{display:block;margin:auto}#gate{text-align:center}form{text-align:left}.red{color:#ab382c}button:disabled{opacity:.5}
+#master,#repeat{font-size:22px;letter-spacing:.4em;text-align:center}#install{background:#126653;color:white}header{margin-bottom:16px}#gate{margin-top:3vh}main{margin:24px auto}article{padding:16px}.grow{min-width:105px}#guide{max-width:455px;margin:12px auto} @media(display-mode:standalone){#install,#guide{display:none}}@media(max-width:520px){article button{padding:10px}section{padding:20px}svg{height:72px}}
+</style>
+<main><header><b>双钥 &nbsp; <small>家庭密码本</small></b><button id=install>安装到桌面</button></header><p id=guide hidden>请用安卓 Chrome 打开此网址，点右上角 ⋮，选择「添加到主屏幕」→「安装」。若在微信内，请先选择「在浏览器打开」。</p>
+<section id=gate>
+<svg width="140" height="94" viewBox="0 0 140 94"><circle cx="70" cy="47" r="46" fill="#ebf4ed"/><g fill="none" stroke-width="8" stroke-linecap="round"><path stroke="#d99743" d="M83 40L48 75m8-8-8-8m15 1-7-7M106 29a13 13 0 1 1-26 0 13 13 0 1 1 26 0"/><path stroke="#186654" d="M57 40l35 35m-8-8 8-8m-15 1 7-7M60 29a13 13 0 1 1-26 0 13 13 0 1 1 26 0"/></g></svg>
+<h1 id=title></h1><p id=hint></p>
+<form id=login autocomplete=off><label for=master>6 位数字密码</label><input required type=password inputmode=numeric maxlength=6 pattern="[0-9]{6}" id=master autocomplete=off>
+<div id=again><label for=repeat>再输入一次</label><input id=repeat inputmode=numeric maxlength=6 type=password autocomplete=off></div>
+<button class="primary wide" id=enter></button></form>
+<button class=wide id=restore>从加密文件恢复</button><p>仅存本机，不自动同步。恢复旧备份请先创建密码本。清除网站数据或忘记密码后，只能用另存的备份恢复。</p></section>
+<div hidden id=desk><header><h1>我的账号</h1><button id=lock>锁定</button><button class=primary id=add>＋ 添加账号</button></header>
+<input type=search placeholder="搜索名称或账号" id=q autocomplete=off><div id=list></div>
+<details class=wide><summary>备份与恢复</summary><nav><button id=backup>加密备份</button><button id=merge>导入备份</button></nav><p>账号仅存本机。换手机前请备份。切到后台或闲置 3 分钟会锁定。剪贴板可能保留复制的内容。</p></details></div>
+<input type=file hidden id=file>
+<dialog id=modal><form id=edit autocomplete=off><h2 id=heading></h2>
+<label for=site>名称</label><input id=site required placeholder="例如 家里 Wi-Fi">
+<label for=user>账号</label><input id=user placeholder="手机号、邮箱或用户名">
+<label for=pw>密码</label><div class=row><input id=pw type=password required autocomplete=off><button type=button id=show>显示</button><button type=button id=gen>生成</button></div>
+<nav><button type=button class=red id=del>删除</button><span class=grow></span><button type=button id=cancel>取消</button><button class=primary>保存</button></nav></form></dialog>
+<dialog id=box><form id=transfer autocomplete=off><h2 id=action></h2><p id=info></p><input required id=pass type=password placeholder="备份口令"><input class=wide id=verify type=password placeholder="再次输入备份口令"><nav><button type=button id=back>取消</button><button class=primary>继续</button></nav></form></dialog>
+<div role=status id=msg popover=manual></div></main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id),v=id=>$(id).value,store='double-key-mobile-v1',enc=new TextEncoder(),random=n=>crypto.getRandomValues(new Uint8Array(n)),b64=a=>btoa(Array.from(a,x=>String.fromCharCode(x)).join('')),bytes=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+let raw,key,salt,rows=[],current,timer,notice,incoming,session=0,busy=false;
+function tell(t){$('msg').textContent=t;$('msg').showPopover?.();clearTimeout(notice);notice=setTimeout(()=>{$('msg').hidePopover?.();$('msg').textContent=''},4000)}
+async function derive(p,s){
+const base=await crypto.subtle.importKey('raw',enc.encode(p),'PBKDF2',false,['deriveKey']);
+return crypto.subtle.deriveKey({name:'PBKDF2',salt:bytes(s),iterations:600000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+async function seal(data,k,s){
+const iv=random(12),cipher=await crypto.subtle.encrypt({name:'AES-GCM',iv},k,enc.encode(JSON.stringify(data)));
+return JSON.stringify({version:1,s,iv:b64(iv),data:b64(new Uint8Array(cipher))})}
+async function openFile(str,p){
+const o=JSON.parse(str);if(o.version!==1||bytes(o.s).length!==16||bytes(o.iv).length!==12)throw Error();
+const k=await derive(p,o.s),plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes(o.iv)},k,bytes(o.data)),data=JSON.parse(new TextDecoder().decode(plain));
+if(!Array.isArray(data)||!data.every(r=>['site','user','pw','owner','note'].every(f=>typeof r[f]==='string')&&['自己','共同'].includes(r.owner)))throw Error();
+return {k,s:o.s,data}}
+let device,db,promptInstall,pendingFile;
+function deviceKey(){
+return new Promise((resolve,reject)=>{
+ const req=indexedDB.open('double-key-mobile',1);
+ req.onupgradeneeded=()=>req.result.createObjectStore('keys');
+ req.onerror=()=>reject();
+ req.onsuccess=async()=>{
+ try{
+ db=req.result;
+ const fresh=await crypto.subtle.generateKey({name:'HMAC',hash:'SHA-256'},false,['sign']);
+ const tx=db.transaction('keys','readwrite'),os=tx.objectStore('keys'),read=os.get('device');
+ read.onsuccess=()=>{device=read.result||fresh;if(!read.result)os.add(fresh,'device')};
+ tx.oncomplete=()=>resolve();tx.onabort=()=>reject()
+ }catch(e){reject(e)}
+ }
+})}
+async function localSecret(pin){return b64(new Uint8Array(await crypto.subtle.sign('HMAC',device,enc.encode(pin))))}
+function lock(){
+session++;key=null;rows=[];incoming=null;clearTimeout(timer);
+for(const d of document.querySelectorAll('dialog'))d.close();
+for(const f of document.forms)f.reset();
+$('list').replaceChildren();$('q').value='';$('desk').hidden=true;$('gate').hidden=false;
+raw=localStorage.getItem(store);$('again').hidden=!!raw;
+$('title').textContent=raw?'欢迎回来':'创建家庭密码本';$('hint').textContent=raw?'输入 6 位数字解锁。':'设置 6 位数字，避开生日和连续数字。';
+$('enter').textContent=raw?'解锁':'创建并打开';$('master').minLength=6}
+function touch(){clearTimeout(timer);if(key)timer=setTimeout(lock,180000)}
+for(const e of ['pointerdown','keydown','input','wheel'])addEventListener(e,touch);
+addEventListener('pagehide',lock);addEventListener('storage',e=>{if(!e.key||e.key===store)lock()});
+$('lock').onclick=lock;
+async function save(data,k=key,s=salt){
+const id=session,out=await seal(data,k,s);
+if(id!==session)throw Error();
+if(localStorage.getItem(store)!==raw){lock();throw Error()}
+localStorage.setItem(store,out);raw=out;rows=data;key=k;salt=s;touch();$('gate').hidden=true;$('desk').hidden=false;render()}
+function submit(id,fn){$(id).onsubmit=async e=>{e.preventDefault();if(busy)return;busy=true;try{await fn()}catch{tell('操作失败，请检查密码、文件或浏览器存储空间')}finally{busy=false}}}
+submit('login',async()=>{
+const pin=v('master'),id=session;
+if(!/^[0-9]{6}$/.test(pin))return tell('请输入 6 位数字');
+if(!raw&&pin!==v('repeat'))return tell('两次密码不一致');
+const until=Number(localStorage.getItem(store+'wait'));
+if(until>Date.now())return tell('请在 '+Math.ceil((until-Date.now())/1000)+' 秒后重试');
+const p=await localSecret(pin);
+if(id!==session)return;
+if(raw){
+let a;try{a=await openFile(raw,p)}catch{
+const count=Number(localStorage.getItem(store+'fail'))+1;
+localStorage.setItem(store+'fail',count);
+if(count>=5)localStorage.setItem(store+'wait',Date.now()+30000);
+$('master').value='';return tell(count>=5?'请等 30 秒后再试':'密码错误或本机数据损坏')}
+if(id!==session)return;localStorage.removeItem(store+'fail');key=a.k;salt=a.s;rows=a.data;if(pendingFile){transfer(pendingFile);pendingFile=null}$('gate').hidden=true;$('desk').hidden=false;touch();render()}
+else{const s=b64(random(16)),k=await derive(p,s);if(id===session)await save([],k,s)}
+$('login').reset()})
+function node(tag,t){const n=document.createElement(tag);n.textContent=t;return n}
+function button(t,fn){const b=node('button',t);b.onclick=fn;return b}
+async function copy(t){try{await navigator.clipboard.writeText(t);tell('已复制到剪贴板')}catch{tell('复制受限，请点编辑后手动复制')}}
+function render(){
+const l=$('list');l.replaceChildren();
+rows.forEach((r,i)=>{
+if(![r.site,r.user].join(' ').toLowerCase().includes(v('q').trim().toLowerCase()))return;
+const a=node('article',''),d=node('div','');a.className='row';d.className='grow';d.append(node('strong',r.site),node('small',(r.user||'无账号')));a.append(d);
+if(r.user)a.append(button('复制账号',()=>copy(r.user)));
+a.append(button('复制密码',()=>copy(r.pw)),button('编辑',()=>edit(i)));l.append(a)});
+if(!l.children.length)l.append(node('article',rows.length?'没有匹配的账号，试试其他关键词。':'还没有账号。点击「添加账号」，从最常用的开始。'))}
+$('q').oninput=render;
+function edit(i){current=i;$('edit').reset();$('pw').type='password';$('show').textContent='显示';$('heading').textContent=i<0?'添加账号':'编辑账号';$('del').hidden=i<0;
+if(i>=0)for(const f of ['site','user','pw'])$(f).value=rows[i][f];$('modal').showModal()}
+$('add').onclick=()=>edit(-1);$('cancel').onclick=()=>$('modal').close();$('modal').onclose=()=>$('edit').reset();
+$('show').onclick=()=>{$('pw').type=$('pw').type==='text'?'password':'text';$('show').textContent=$('pw').type==='text'?'隐藏':'显示'};
+$('gen').onclick=()=>{if(!v('pw')||confirm('替换输入框内的密码？保存后还需在对应网站修改密码。'))$('pw').value=b64(random(18))};
+submit('edit',async()=>{if(!v('site').trim())return tell('请填写名称');const a=rows.slice();a.splice(Math.max(current,0),current<0?0:1,{site:v('site').trim(),user:v('user'),pw:v('pw'),owner:rows[current]?.owner||'自己',note:rows[current]?.note||''});$('q').value='';await save(a);$('modal').close();tell('已加密保存，请及时备份')});
+$('del').onclick=async()=>{if(!busy&&confirm('确定删除这条记录？删除后只能从旧备份恢复。')){busy=true;try{await save(rows.filter((_,i)=>i!==current));$('modal').close()}catch{tell('删除失败')}finally{busy=false}}};
+function download(str,name){const a=node('a','');a.href=URL.createObjectURL(new Blob([str],{type:'application/octet-stream'}));a.download=name+'-'+Date.now()+'.vault';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)}
+$('backup').onclick=()=>transfer(null);
+function transfer(str){
+incoming=str;$('transfer').reset();$('verify').hidden=!!str;
+$('pass').minLength=12;$('action').textContent=!str?'加密备份':'导入备份';
+$('info').textContent=!str?'备份可在其他设备打开，请单独设置至少 12 个字符的备份口令。':'输入备份口令或旧版主密码。导入将保留已有记录，跳过完全重复的账号。';
+$('box').showModal()}
+$('restore').onclick=$('merge').onclick=()=>$('file').click();
+$('file').onchange=async()=>{const f=$('file').files[0];$('file').value='';if(f){const str=await f.text();if(!str)return tell('文件为空');if(!key){pendingFile=str;return tell('解锁后继续导入')}transfer(str)}};
+$('back').onclick=()=>$('box').close();$('box').onclose=()=>$('transfer').reset();
+submit('transfer',async()=>{
+const p=v('pass'),id=session;
+if(!incoming){
+if(p!==v('verify'))return tell('两次口令不一致');
+const s=b64(random(16)),out=await seal(rows.map(({site,user,pw})=>({site,user,pw,owner:'自己',note:''})),await derive(p,s),s);
+if(id===session)download(out,'双钥账号备份')
+}else{
+const a=await openFile(incoming,p);if(id!==session)return;
+const data=rows.slice();for(const r of a.data)if(!data.some(x=>['site','user','pw'].every(f=>x[f]===r[f])))data.push({...r,owner:'自己',note:''});
+if(!confirm('导入 '+(data.length-rows.length)+' 条记录？仅导入名称、账号和密码。'))return;
+$('q').value='';await save(data);tell('已导入')}
+$('box').close()});
+$('restore').remove();
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&(key||busy))lock()});
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();promptInstall=e});
+$('install').onclick=async()=>{if(promptInstall){const p=promptInstall;promptInstall=null;await p.prompt()}else $('guide').hidden=!$('guide').hidden};
+window.addEventListener('appinstalled',()=>{$('install').hidden=true;$('guide').hidden=true});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>tell('离线缓存失败，请联网重试'));
+$('enter').disabled=true;
+deviceKey().then(()=>{lock();$('enter').disabled=false}).catch(()=>{$('hint').textContent='请用 Chrome 正常模式打开并允许网站存储。'});
+</script></html>

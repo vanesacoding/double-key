@@ -1,0 +1,1 @@
+{"name":"双钥 · 家庭密码本","short_name":"双钥","start_url":"./","scope":"./","display":"standalone","background_color":"#f6f5ef","theme_color":"#126653","icons":[{"src":"key192.png","sizes":"192x192","type":"image/png"},{"src":"key512.png","sizes":"512x512","type":"image/png","purpose":"any maskable"}]}

@@ -15,7 +15,7 @@
 <button class=wide id=restore>从加密文件恢复</button><p>仅存本机，不自动同步。恢复旧备份请先创建密码本。清除网站数据或忘记密码后，只能用另存的备份恢复。</p></section>
 <div hidden id=desk><header><h1>我的账号</h1><button id=lock>锁定</button><button class=primary id=add>＋ 添加账号</button></header>
 <div class=row><input type=search placeholder="搜索名称或账号" id=q autocomplete=off><button id=wechat>微信导入</button></div><div id=list></div>
-<details class=wide><summary>备份与恢复</summary><nav><button id=backup>加密备份</button><button id=merge>导入备份</button></nav><p>账号仅存本机。换手机前请备份。切到后台或闲置 3 分钟会锁定。剪贴板可能保留复制的内容。</p></details></div>
+<details class=wide><summary>备份与恢复</summary><nav><button id=backup>加密备份</button><button id=merge>导入备份</button></nav><p>账号仅存本机。换手机前请备份。切换应用不会立即锁定。闲置 3 分钟后自动锁定。剪贴板可能保留复制的内容。</p></details></div>
 <input type=file hidden id=file>
 <dialog id=modal><form id=edit autocomplete=off><h2 id=heading></h2>
 <label for=site>名称</label><input id=site required placeholder="例如 家里 Wi-Fi">
@@ -23,7 +23,7 @@
 <label for=pw>密码</label><div class=row><input id=pw type=password required autocomplete=off><button type=button id=show>显示</button><button type=button id=gen>生成</button></div>
 <nav><button type=button class=red id=del>删除</button><span class=grow></span><button type=button id=cancel>取消</button><button class=primary>保存</button></nav></form></dialog>
 <dialog id=box><form id=transfer autocomplete=off><h2 id=action></h2><p id=info></p><input required id=pass type=password placeholder="备份口令"><input class=wide id=verify type=password placeholder="再次输入备份口令"><nav><button type=button id=back>取消</button><button class=primary>继续</button></nav></form></dialog>
-<dialog id=chat><h2>微信导入</h2><div id=source><p>支持一行、分行和多组混排。没有标签的记录请核对后勾选。只在本机识别，切到后台会清空未保存的内容。</p>
+<dialog id=chat><h2>微信导入</h2><div id=source><p>支持一行、分行和多组混排。没有标签的记录请核对后勾选。只在本机识别，可短暂切换到微信继续复制，闲置 3 分钟锁定后会清空草稿。</p>
 <details><summary>查看支持的格式</summary><p style="white-space:pre-line">视频会员 账号小明 密码abc123
 邮箱 user=demo pwd=abc123
 网盘 | demo | abc123
@@ -64,14 +64,27 @@ return new Promise((resolve,reject)=>{
 })}
 async function localSecret(pin){return b64(new Uint8Array(await crypto.subtle.sign('HMAC',device,enc.encode(pin))))}
 function lock(){
-resetChat();session++;key=null;rows=[];incoming=null;clearTimeout(timer);
+deadline=0;resetChat();session++;key=null;rows=[];incoming=null;clearTimeout(timer);
 for(const d of document.querySelectorAll('dialog'))d.close();
 for(const f of document.forms)f.reset();
 $('list').replaceChildren();$('q').value='';$('desk').hidden=true;$('gate').hidden=false;
 raw=localStorage.getItem(store);$('again').hidden=!!raw;
 $('title').textContent=raw?'欢迎回来':'创建家庭密码本';$('hint').textContent=raw?'输入 6 位数字解锁。':'设置 6 位数字，避开生日和连续数字。';
 $('enter').textContent=raw?'解锁':'创建并打开';$('master').minLength=6}
-function touch(){clearTimeout(timer);if(key)timer=setTimeout(lock,180000)}
+let deadline=0;
+function checkIdle(){
+ if(!key)return;
+ clearTimeout(timer);
+ const remaining=deadline-Date.now();
+ if(remaining<=0)lock();
+ else timer=setTimeout(checkIdle,remaining)
+}
+function touch(){
+ if(!key)return;
+ if(deadline&&Date.now()>=deadline)return lock();
+ deadline=Date.now()+180000;
+ checkIdle()
+}
 for(const e of ['pointerdown','keydown','input','wheel'])addEventListener(e,touch);
 addEventListener('pagehide',lock);addEventListener('storage',e=>{if(!e.key||e.key===store)lock()});
 $('lock').onclick=lock;
@@ -140,7 +153,8 @@ if(!confirm('导入 '+(data.length-rows.length)+' 条记录？仅导入名称、
 $('q').value='';await save(data);tell('已导入')}
 $('box').close()});
 $('restore').remove();
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&(key||busy))lock()});
+document.addEventListener('visibilitychange',checkIdle);
+addEventListener('pageshow',checkIdle);
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();promptInstall=e});
 $('install').onclick=async()=>{if(promptInstall){const p=promptInstall;promptInstall=null;await p.prompt()}else $('guide').hidden=!$('guide').hidden};
 window.addEventListener('appinstalled',()=>{$('install').hidden=true;$('guide').hidden=true});

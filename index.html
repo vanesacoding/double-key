@@ -4,7 +4,7 @@
 *{box-sizing:border-box}body{margin:0;font:16px/1.65 system-ui;color:#183f39;background:#f6f5ef}main{width:min(860px,92%);margin:5vh auto}header,.row,nav{display:flex;align-items:center;gap:9px;flex-wrap:wrap}header{justify-content:space-between;margin-bottom:28px}b{font-size:21px}small,p{color:#536e67;font-size:14px}section,dialog,article{background:white;border:1px solid #dee6dd;border-radius:22px;padding:clamp(20px,4vw,36px);box-shadow:0 10px 35px #14362c08}section,dialog{width:min(100%,455px);margin:auto;color:inherit}section{margin-top:7vh}dialog::backdrop{background:#062a2470}h1,h2{margin:6px 0;font-size:26px}input,textarea,select,button{font:inherit;color:inherit;border:1px solid #cddbd4;border-radius:12px;padding:11px;background:white;min-width:0}input,textarea,select,.wide{width:100%}label{display:block;margin:14px 0 6px;font-size:14px;font-weight:600}button{cursor:pointer;background:#edf3ef;border:0;padding:10px 15px;font-size:14px;font-weight:600}button:hover{filter:brightness(.94)}.primary{background:#126653;color:white}.wide,nav,article{margin-top:16px}.row input,.grow{flex:1}article{padding:18px;overflow-wrap:anywhere}article strong{font-size:19px}article small{display:block}#msg{position:fixed;bottom:5%;left:50%;transform:translateX(-50%);background:#183f39;color:white;padding:12px 20px;border-radius:15px;width:max-content;max-width:90%;pointer-events:none}#msg:empty,[hidden]{display:none!important}svg{display:block;margin:auto}#gate{text-align:center}form{text-align:left}.red{color:#ab382c}button:disabled{opacity:.5}
 #master,#repeat{font-size:22px;letter-spacing:.4em;text-align:center}#install{background:#126653;color:white}header{margin-bottom:16px}#gate{margin-top:3vh}main{margin:24px auto}article{padding:16px}.grow{min-width:105px}#guide{max-width:455px;margin:12px auto} @media(display-mode:standalone){#install,#guide{display:none}}@media(max-width:520px){article button{padding:10px}section{padding:20px}svg{height:72px}}
 #wechat{white-space:nowrap}#chat{max-height:90dvh;padding:22px}#chat textarea{resize:vertical;min-height:180px}#preview label{display:flex;align-items:center;gap:10px;margin:0}#preview input{width:20px;height:20px;accent-color:#126653;flex-shrink:0}#preview small{color:#9c4308}#preview article{padding:12px;margin:8px 0}#preview .grow{white-space:pre-wrap;min-width:0}#chat nav{position:sticky;bottom:0;background:white;padding:8px 0}#chat nav button{padding:10px}#q{width:0;flex:1}
-</style>
+html,body{overscroll-behavior-y:contain}</style>
 <main><header><b>双钥 &nbsp; <small>家庭密码本</small></b><button id=install>安装到桌面</button></header><p id=guide hidden>请用安卓 Chrome 打开此网址，点右上角 ⋮，选择「添加到主屏幕」→「安装」。若在微信内，请先选择「在浏览器打开」。</p>
 <section id=gate>
 <svg width="140" height="94" viewBox="0 0 140 94"><circle cx="70" cy="47" r="46" fill="#ebf4ed"/><g fill="none" stroke-width="8" stroke-linecap="round"><path stroke="#d99743" d="M83 40L48 75m8-8-8-8m15 1-7-7M106 29a13 13 0 1 1-26 0 13 13 0 1 1 26 0"/><path stroke="#186654" d="M57 40l35 35m-8-8 8-8m-15 1 7-7M60 29a13 13 0 1 1-26 0 13 13 0 1 1 26 0"/></g></svg>
@@ -15,7 +15,7 @@
 <button class=wide id=restore>从加密文件恢复</button><p>仅存本机，不自动同步。恢复旧备份请先创建密码本。清除网站数据或忘记密码后，只能用另存的备份恢复。</p></section>
 <div hidden id=desk><header><h1>我的账号</h1><button id=lock>锁定</button><button class=primary id=add>＋ 添加账号</button></header>
 <div class=row><input type=search placeholder="搜索名称或账号" id=q autocomplete=off><button id=wechat>微信导入</button></div><div id=list></div>
-<details class=wide><summary>备份与恢复</summary><nav><button id=backup>加密备份</button><button id=merge>导入备份</button></nav><p>账号仅存本机。换手机前请备份。切换应用不会立即锁定。闲置 3 分钟后自动锁定。剪贴板可能保留复制的内容。</p></details></div>
+<details class=wide><summary>备份与恢复</summary><nav><button id=backup>加密备份</button><button id=merge>导入备份</button></nav><p>账号仅存本机。换手机前请备份。短暂切换应用或刷新可保持解锁。闲置 3 分钟后自动锁定。剪贴板可能保留复制的内容。</p></details></div>
 <input type=file hidden id=file>
 <dialog id=modal><form id=edit autocomplete=off><h2 id=heading></h2>
 <label for=site>名称</label><input id=site required placeholder="例如 家里 Wi-Fi">
@@ -41,9 +41,9 @@ return crypto.subtle.deriveKey({name:'PBKDF2',salt:bytes(s),iterations:600000,ha
 async function seal(data,k,s){
 const iv=random(12),cipher=await crypto.subtle.encrypt({name:'AES-GCM',iv},k,enc.encode(JSON.stringify(data)));
 return JSON.stringify({version:1,s,iv:b64(iv),data:b64(new Uint8Array(cipher))})}
-async function openFile(str,p){
+async function openFile(str,p,resumeKey){
 const o=JSON.parse(str);if(o.version!==1||bytes(o.s).length!==16||bytes(o.iv).length!==12)throw Error();
-const k=await derive(p,o.s),plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes(o.iv)},k,bytes(o.data)),data=JSON.parse(new TextDecoder().decode(plain));
+const k=resumeKey||await derive(p,o.s),plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes(o.iv)},k,bytes(o.data)),data=JSON.parse(new TextDecoder().decode(plain));
 if(!Array.isArray(data)||!data.every(r=>['site','user','pw','owner','note'].every(f=>typeof r[f]==='string')&&['自己','共同'].includes(r.owner)))throw Error();
 return {k,s:o.s,data}}
 let device,db,promptInstall,pendingFile;
@@ -63,7 +63,52 @@ return new Promise((resolve,reject)=>{
  }
 })}
 async function localSecret(pin){return b64(new Uint8Array(await crypto.subtle.sign('HMAC',device,enc.encode(pin))))}
+const ticketName=store+'-reload';
+let lastSent=0;
+function publishKey(force=false){
+ try{
+ const sw=navigator.serviceWorker?.controller;
+ if(!key||!sw||(!force&&Date.now()-lastSent<1000))return;
+ let token=sessionStorage.getItem(ticketName);
+ if(!token){token=b64(random(32));sessionStorage.setItem(ticketName,token)}
+ sw.postMessage({type:'hold',token,key,deadline});lastSent=Date.now()
+ }catch{}
+}
+function discard(){
+ lastSent=0;
+ try{
+ const token=sessionStorage.getItem(ticketName);
+ sessionStorage.removeItem(ticketName);
+ if(token)navigator.serviceWorker?.controller?.postMessage({type:'drop',token})
+ }catch{}
+}
+async function startVault(){
+ const id=session;
+ try{
+ const token=sessionStorage.getItem(ticketName),sw=navigator.serviceWorker?.controller;
+ if(token&&sw&&performance.getEntriesByType('navigation')[0]?.type==='reload'){
+ const channel=new MessageChannel();
+ const reply=await new Promise(resolve=>{
+ channel.port1.onmessage=e=>resolve(e.data);
+ sw.postMessage({type:'take',token},[channel.port2]);
+ setTimeout(()=>resolve(null),1500)
+ });
+ channel.port1.close();
+ if(id!==session)return;
+ if(reply?.key&&reply.deadline>Date.now()){
+ const saved=localStorage.getItem(store),a=await openFile(saved,null,reply.key);
+ if(id!==session)return;
+ if(reply.deadline>Date.now()&&saved===localStorage.getItem(store)){
+ raw=saved;key=a.k;salt=a.s;rows=a.data;deadline=reply.deadline;
+ $('gate').hidden=true;$('desk').hidden=false;render();checkIdle();publishKey(true);return
+ }
+ }
+ }
+ }catch{}
+ if(id===session)lock()
+}
 function lock(){
+discard();
 deadline=0;resetChat();session++;key=null;rows=[];incoming=null;clearTimeout(timer);
 for(const d of document.querySelectorAll('dialog'))d.close();
 for(const f of document.forms)f.reset();
@@ -82,11 +127,12 @@ function checkIdle(){
 function touch(){
  if(!key)return;
  if(deadline&&Date.now()>=deadline)return lock();
- deadline=Date.now()+180000;
+ deadline=Date.now()+180000;publishKey();
  checkIdle()
 }
 for(const e of ['pointerdown','keydown','input','wheel'])addEventListener(e,touch);
-addEventListener('pagehide',lock);addEventListener('storage',e=>{if(!e.key||e.key===store)lock()});
+navigator.serviceWorker?.addEventListener('controllerchange',()=>publishKey(true));
+addEventListener('pagehide',e=>{if(e.persisted)lock();else publishKey(true)});addEventListener('storage',e=>{if(!e.key||e.key===store)lock()});
 $('lock').onclick=lock;
 async function save(data,k=key,s=salt){
 const id=session,out=await seal(data,k,s);
@@ -160,7 +206,7 @@ $('install').onclick=async()=>{if(promptInstall){const p=promptInstall;promptIns
 window.addEventListener('appinstalled',()=>{$('install').hidden=true;$('guide').hidden=true});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>tell('离线缓存失败，请联网重试'));
 $('enter').disabled=true;
-deviceKey().then(()=>{lock();$('enter').disabled=false}).catch(()=>{$('hint').textContent='请用 Chrome 正常模式打开并允许网站存储。'});
+deviceKey().then(async()=>{await startVault();$('enter').disabled=false}).catch(()=>{$('hint').textContent='请用 Chrome 正常模式打开并允许网站存储。'});
 function parseChat(text){
  const out=[],time='(?:(?:\\d{4}[-/.年])?\\d{1,2}[-/.月]\\d{1,2}日?|昨天|今天|星期[一二三四五六日])?\\s*(?:上午|下午|晚上|早上)?\\s*\\d{1,2}[:：]\\d{2}(?:[:：]\\d{2})?';
  const header=new RegExp('^(?:.{1,40}?\\s+)?'+time+'\\s*[:：]?$');

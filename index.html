@@ -23,8 +23,12 @@
 <label for=pw>密码</label><div class=row><input id=pw type=password required autocomplete=off><button type=button id=show>显示</button><button type=button id=gen>生成</button></div>
 <nav><button type=button class=red id=del>删除</button><span class=grow></span><button type=button id=cancel>取消</button><button class=primary>保存</button></nav></form></dialog>
 <dialog id=box><form id=transfer autocomplete=off><h2 id=action></h2><p id=info></p><input required id=pass type=password placeholder="备份口令"><input class=wide id=verify type=password placeholder="再次输入备份口令"><nav><button type=button id=back>取消</button><button class=primary>继续</button></nav></form></dialog>
-<dialog id=chat><h2>微信导入</h2><div id=source><p>在微信里复制连续的三条消息或整段文字，一次可粘贴多组。账号和密码后可以省略冒号。只在本机识别，切到后台会清空未保存的内容。</p>
-<label for=chatText>粘贴聊天记录</label><textarea id=chatText autocomplete=off autocorrect=off spellcheck=false placeholder="爱奇艺&#10;账号：手机号或邮箱&#10;密码：对应密码"></textarea></div>
+<dialog id=chat><h2>微信导入</h2><div id=source><p>支持一行、分行和多组混排。没有标签的记录请核对后勾选。只在本机识别，切到后台会清空未保存的内容。</p>
+<details><summary>查看支持的格式</summary><p style="white-space:pre-line">视频会员 账号小明 密码abc123
+邮箱 user=demo pwd=abc123
+网盘 | demo | abc123
+购物，demo，abc123
+也可以分三行写名称、账号、密码。无标签时建议用空行分组，账号请包含字母或数字。</p></details><label for=chatText>粘贴聊天记录</label><textarea id=chatText autocomplete=off autocorrect=off spellcheck=false placeholder="爱奇艺&#10;账号：手机号或邮箱&#10;密码：对应密码"></textarea></div>
 <p id=report role=status></p><div id=preview></div><nav><button id=quitChat>取消</button><button id=scan>识别并预览</button><button class=primary hidden id=applyChat></button></nav></dialog><div role=status id=msg popover=manual></div></main>
 <script>
 'use strict';
@@ -147,33 +151,74 @@ function parseChat(text){
  const out=[],time='(?:(?:\\d{4}[-/.年])?\\d{1,2}[-/.月]\\d{1,2}日?|昨天|今天|星期[一二三四五六日])?\\s*(?:上午|下午|晚上|早上)?\\s*\\d{1,2}[:：]\\d{2}(?:[:：]\\d{2})?';
  const header=new RegExp('^(?:.{1,40}?\\s+)?'+time+'\\s*[:：]?$');
  const stamp=new RegExp('^(?:\\[?'+time+'\\]?\\s+)?[^:：\\s]{1,24}[:：]\\s*');
- let site='',user='',partial=0,slash=false;
+ const U='(?:登录账号|登录帐号|登录名|账号|帐号|帐户|账户|用户名|手机号|手机号码|邮箱地址|邮箱|用户ID|(?:username|user|account|login|email|id|zh)(?=[\\s:：=＝]))';
+ const P='(?:登录密码|密码|口令|(?:password|passwd|pass|pwd|pw|mm)(?=[\\s:：=＝]))';
+ const S='(?:网站名称|应用名称|名称|平台|网站|应用|软件|服务|site|app)';
+ const sep='[\\s,，;；|｜、]+',prefix='\\s*[:：=＝]?\\s*';
+ const account=new RegExp('^'+U+prefix+'(.*)$','i'),password=new RegExp('^'+P+prefix+'(.*)$','i');
+ const nameTag=new RegExp('^'+S+'\\s*[:：=＝]\\s*','i');
+ const userAt=new RegExp('(?:'+sep+'|[:：])'+U,'i'),passAt=new RegExp('(?:'+sep+'|(?=[密口]))'+P,'i');
+ const tidy=x=>x.replace(nameTag,'').replace(/\\$/,'').replace(/[:：]\s*$/,'').trim();
+ const viable=x=>x&&x.length<=60&&!/聊天记录如下|^以下是|[。！？]$/.test(x);
+ let partial=0,plain=[],user='',site='',pw='',review=false,slash=false;
+ function emit(n,u,p,check=false){
+  if(!viable(n)||!u||!p){partial++;return}
+  const r={site:n,user:u,pw:p,owner:'自己',note:''};
+  if(check)r.review=true;
+  out.push(r)
+ }
+ function reset(){site=user=pw='';slash=review=false;plain=[]}
+ function loose(){
+  if(plain.length===3&&viable(tidy(plain[0]))&&!/\s/.test(plain[1])&&!/\s/.test(plain[2])&&/[a-z0-9@]/i.test(plain[1]))emit(tidy(plain[0]),plain[1],plain[2],true);
+  plain=[]
+ }
+ function finish(){
+  if(user&&pw&&site){emit(site,user,pw,review);reset()}
+ }
  for(let raw of text.split(/\r\n?|\n|\\n(?=账号|帐号|密码)/)){
   let line=raw.trim();
-  const field=/^(登录账号|登录帐号|账号|帐号|用户名|登录密码|密码|口令)\s*[:：]?\s*(.*)$/;
-  if(!line||/^[-—=]{3,}$/.test(line))continue;
-  if(!field.test(line)&&! /^(名称|平台)\s*[:：]/.test(line)){
+  if(!line||/^[-—=]{3,}$/.test(line)){if(plain.length===3)loose();continue}
+  if(!account.test(line)&&!password.test(line)&&!nameTag.test(line)){
    if(header.test(line))continue;
-   const rest=line.replace(stamp,'');
-   if(rest)line=rest;
+   if(!/^https?:\/\//i.test(line)){
+    const rest=line.replace(stamp,'');
+    if(rest&&!(account.test(rest)&&passAt.test(rest))&&(account.test(rest)||password.test(rest)||!userAt.test(line)&&!passAt.test(line)))line=rest
+   }
   }
-  const a=line.match(field);
-  if(!a){
-   if(user)partial++;
-   user='';slash=line.endsWith('\\');
-   site=line.replace(/^(名称|平台)\s*[:：]\s*/,'').replace(/\\$/,'').replace(/[:：]\s*$/,'').trim();
-   if(site.length>50||/聊天记录如下|^以下是|[。！？]$/.test(site))site='';
-  }else if(/^(登录密码|密码|口令)$/.test(a[1])){
-   if(site&&user&&a[2])out.push({site,user,pw:a[2],owner:'自己',note:''});
-   else partial++;
-   site=user='';slash=false;
-  }else{
-   if(user)partial++;
-   user=(slash?a[2].replace(/\\$/,''):a[2]).trim();
-   if(!user)partial++;
+  if((!account.test(line)||/^(邮箱|账户|用户ID|手机号码|手机号|账号|密码)[ ：:]/.test(line))&&!password.test(line)){
+   const at=line.search(userAt);
+   if(at>0){
+    if(user||pw)partial++;
+    reset();site=tidy(line.slice(0,at));line=line.slice(at).replace(/^[\s,，;；|｜、:：]+/,'')
+   }
   }
+  const a=/^(邮箱|手机|账户|手机号)[:：]?$/.test(line)?null:line.match(account),p=line.match(password);
+  if(a||p){
+   if(!site&&plain.length){
+    if(p&&plain.length>=2){user=plain.pop();review=true}
+    const name=plain.pop();slash=name.endsWith('\\');site=tidy(name);plain=[]
+   }
+   if(a){
+    if(user){partial++;review=true}
+    const pos=a[1].search(passAt);
+    user=(pos<0?a[1]:a[1].slice(0,pos)).trim();
+    if(slash)user=user.replace(/\\$/,'');
+    if(pos>=0)pw=a[1].slice(pos).replace(/^[\s,，;；|｜、]+/,'').match(password)?.[1]||'';
+    if(!user)partial++
+   }else{
+    if(pw){partial++;review=true}
+    pw=p[1];if(!pw)partial++
+   }
+   finish();continue
+  }
+  if(user||pw){partial++;reset()}
+  const triple=line.match(/^([^|｜\t,，;；]+?)[|｜\t,，;；]\s*([^|｜\t,，;；]+?)[|｜\t,，;；]\s*(.+)$/)||line.match(/^(\S+)\s+([a-z0-9@._+-]+)\s+(\S+)$/i);
+  if(triple){loose();emit(tidy(triple[1]),triple[2].trim(),triple[3],true);reset();continue}
+  if(plain.length===3)loose();
+  plain.push(line)
  }
- return {out,partial:partial+Number(!!user)}
+ loose();
+ return {out,partial:partial+Number(!!user||!!pw)}
 }
 function classify(items,existing){
  const seen=new Set(),versions=new Map(),unique=[];
@@ -204,7 +249,7 @@ $('scan').onclick=()=>{
  }
  const {out,partial}=parseChat(v('chatText')),items=classify(out,rows);
  const count=items.filter(i=>i.conflict).length;
- $('report').textContent='可导入 '+items.length+' 条，跳过重复 '+(out.length-items.length)+' 条。'+(partial?'有 '+partial+' 处信息不全，请检查原文。':'')+(count?'同名同账号有不同密码，默认不选。勾选会另存，保留原记录。':'')+(!items.length?'请核对格式，每行一项。':'');
+ $('report').textContent='可导入 '+items.length+' 条，跳过重复 '+(out.length-items.length)+' 条。'+(partial?'有 '+partial+' 处信息不全，请检查原文。':'')+(count?'同名同账号有不同密码，默认不选。勾选会另存，保留原记录。':'')+(!items.length?'请核对名称、账号和密码是否齐全。':'');
  if(!items.length)return;
  $('source').hidden=true;$('scan').textContent='修改原文';
  const update=()=>{
@@ -213,9 +258,10 @@ $('scan').onclick=()=>{
  };
  for(const i of items){
   const card=node('article',''),lab=node('label',''),cb=node('input',''),pw=node('div','••••••••');
-  cb.type='checkbox';cb.checked=!i.conflict;cb.onchange=update;i.check=cb;
+  cb.type='checkbox';cb.checked=!i.conflict&&!i.x.review;cb.onchange=update;i.check=cb;
   lab.append(cb,node('strong',i.x.site));card.append(lab,node('div',i.x.user));
   if(i.conflict)card.append(node('small','密码不同 · 勾选另存'));
+  if(i.x.review)card.append(node('small','推测格式 · 请核对后勾选'));
   let visible=false;
   const reveal=button('显示',()=>{visible=!visible;pw.textContent=visible?i.x.pw:'••••••••';reveal.textContent=visible?'隐藏':'显示'});
   const line=node('div','');line.className='row';pw.className='grow';line.append(pw,reveal);card.append(line);$('preview').append(card)
@@ -223,7 +269,7 @@ $('scan').onclick=()=>{
  $('applyChat').hidden=false;update();
  $('applyChat').onclick=async()=>{
   if(busy||!key)return;
-  const selected=items.filter(i=>i.check.checked).map(i=>i.x);
+  const selected=items.filter(i=>i.check.checked).map(({x:{site,user,pw,owner,note}})=>({site,user,pw,owner,note}));
   if(!selected.length)return;
   busy=true;
   try{

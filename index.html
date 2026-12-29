@@ -1,10 +1,11 @@
 <!doctype html><html lang=zh-CN><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><link rel=manifest href="./app.webmanifest"><link rel=apple-touch-icon href="./key192.png"><meta name=theme-color content="#126653"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'; worker-src 'self'; manifest-src 'self'; img-src 'self'">
 <title>双钥 · 家庭密码本</title>
 <style>
-*{box-sizing:border-box}body{margin:0;font:16px/1.65 system-ui;color:#183f39;background:#f6f5ef}main{width:min(860px,92%);margin:5vh auto}header,.row,nav{display:flex;align-items:center;gap:9px;flex-wrap:wrap}header{justify-content:space-between;margin-bottom:28px}b{font-size:21px}small,p{color:#536e67;font-size:14px}section,dialog,article{background:white;border:1px solid #dee6dd;border-radius:22px;padding:clamp(20px,4vw,36px);box-shadow:0 10px 35px #14362c08}section,dialog{width:min(100%,455px);margin:auto;color:inherit}section{margin-top:7vh}dialog::backdrop{background:#062a2470}h1,h2{margin:6px 0;font-size:26px}input,textarea,select,button{font:inherit;color:inherit;border:1px solid #cddbd4;border-radius:12px;padding:11px;background:white;min-width:0}input,textarea,select,.wide{width:100%}label{display:block;margin:14px 0 6px;font-size:14px;font-weight:600}button{cursor:pointer;background:#edf3ef;border:0;padding:10px 15px;font-size:14px;font-weight:600}button:hover{filter:brightness(.94)}.primary{background:#126653;color:white}.wide,nav,article{margin-top:16px}.row input,.grow{flex:1}article{padding:18px;overflow-wrap:anywhere}article strong{font-size:19px}article small{display:block}#msg{position:fixed;bottom:5%;left:50%;transform:translateX(-50%);background:#183f39;color:white;padding:12px 20px;border-radius:15px;width:max-content;max-width:90%;pointer-events:none}#msg:empty,[hidden]{display:none!important}svg{display:block;margin:auto}#gate{text-align:center}form{text-align:left}.red{color:#ab382c}button:disabled{opacity:.5}
-#master,#repeat{font-size:22px;letter-spacing:.4em;text-align:center}#install{background:#126653;color:white}header{margin-bottom:16px}#gate{margin-top:3vh}main{margin:24px auto}article{padding:16px}.grow{min-width:105px}#guide{max-width:455px;margin:12px auto} @media(display-mode:standalone){#install,#guide{display:none}}@media(max-width:520px){article button{padding:10px}section{padding:20px}svg{height:72px}}
+*{box-sizing:border-box}body{margin:0;font:14px/1.65 system-ui;color:#183f39;background:#f6f5ef}main{width:min(860px,92%);margin:5vh auto}header,.row,nav{display:flex;align-items:center;gap:9px;flex-wrap:wrap}header{justify-content:space-between;margin-bottom:28px}b{font-size:18px}small,p{color:#536e67;font-size:13px}section,dialog,article{background:white;border:1px solid #dee6dd;border-radius:22px;padding:clamp(20px,4vw,36px);box-shadow:0 10px 35px #14362c08}section,dialog{width:min(100%,455px);margin:auto;color:inherit}section{margin-top:7vh}dialog::backdrop{background:#062a2470}h1,h2{margin:6px 0;font-size:22px}input,textarea,select,button{font:inherit;color:inherit;border:1px solid #cddbd4;border-radius:12px;padding:11px;background:white;min-width:0}input,textarea,select,.wide{width:100%}label{display:block;margin:14px 0 6px;font-size:13px;font-weight:600}button{cursor:pointer;background:#edf3ef;border:0;padding:10px 15px;font-size:13px;font-weight:600}button:hover{filter:brightness(.94)}.primary{background:#126653;color:white}.wide,nav,article{margin-top:16px}.row input,.grow{flex:1}article{padding:18px;overflow-wrap:anywhere}article strong{font-size:16px}article small{display:block}#msg{position:fixed;bottom:5%;left:50%;transform:translateX(-50%);background:#183f39;color:white;padding:12px 20px;border-radius:15px;width:max-content;max-width:90%;pointer-events:none}#msg:empty,[hidden]{display:none!important}svg{display:block;margin:auto}#gate{text-align:center}form{text-align:left}.red{color:#ab382c}button:disabled{opacity:.5}
+#master,#repeat{font-size:20px;letter-spacing:.4em;text-align:center}#install{background:#126653;color:white}header{margin-bottom:16px}#gate{margin-top:3vh}main{margin:24px auto}article{padding:16px}.grow{min-width:105px}#guide{max-width:455px;margin:12px auto} @media(display-mode:standalone){#install,#guide{display:none}}@media(max-width:520px){article button{padding:10px}section{padding:20px}svg{height:72px}}
 #wechat{white-space:nowrap}#chat{max-height:90dvh;padding:22px}#chat textarea{resize:vertical;min-height:180px}#preview label{display:flex;align-items:center;gap:10px;margin:0}#preview input{width:20px;height:20px;accent-color:#126653;flex-shrink:0}#preview small{color:#9c4308}#preview article{padding:12px;margin:8px 0}#preview .grow{white-space:pre-wrap;min-width:0}#chat nav{position:sticky;bottom:0;background:white;padding:8px 0}#chat nav button{padding:10px}#q{width:0;flex:1}
-html,body{overscroll-behavior-y:contain}</style>
+html,body{overscroll-behavior-y:contain}#tabs{gap:6px;margin:14px 0 8px}#tabs button,#batch{font-size:13px;border-radius:22px;padding:8px 12px;overflow-wrap:anywhere}#tabs button[aria-pressed=true]{background:#126653;color:white}#batch{background:transparent;color:#126653;padding-left:3px}select{flex:1}#bulk{padding:10px 0}#bulk .row{flex:1}#list input[type=checkbox]{width:20px;height:20px;accent-color:#126653}article{margin-top:10px}article small{overflow-wrap:anywhere}#chatGroupBox{margin:10px 0}#tabs button{max-width:100%}
+</style>
 <main><header><b>双钥 &nbsp; <small>家庭密码本</small></b><button id=install>安装到桌面</button></header><p id=guide hidden>请用安卓 Chrome 打开此网址，点右上角 ⋮，选择「添加到主屏幕」→「安装」。若在微信内，请先选择「在浏览器打开」。</p>
 <section id=gate>
 <svg width="140" height="94" viewBox="0 0 140 94"><circle cx="70" cy="47" r="46" fill="#ebf4ed"/><g fill="none" stroke-width="8" stroke-linecap="round"><path stroke="#d99743" d="M83 40L48 75m8-8-8-8m15 1-7-7M106 29a13 13 0 1 1-26 0 13 13 0 1 1 26 0"/><path stroke="#186654" d="M57 40l35 35m-8-8 8-8m-15 1 7-7M60 29a13 13 0 1 1-26 0 13 13 0 1 1 26 0"/></g></svg>
@@ -12,24 +13,24 @@ html,body{overscroll-behavior-y:contain}</style>
 <form id=login autocomplete=off><label for=master>6 位数字密码</label><input required type=password inputmode=numeric maxlength=6 pattern="[0-9]{6}" id=master autocomplete=off>
 <div id=again><label for=repeat>再输入一次</label><input id=repeat inputmode=numeric maxlength=6 type=password autocomplete=off></div>
 <button class="primary wide" id=enter></button></form>
-<button class=wide id=restore>从加密文件恢复</button><p>仅存本机，不自动同步。恢复旧备份请先创建密码本。清除网站数据或忘记密码后，只能用另存的备份恢复。</p></section>
+<p>账号仅存本机，不自动同步。清除网站数据或忘记解锁密码，可能丢失记录。</p></section>
 <div hidden id=desk><header><h1>我的账号</h1><button id=lock>锁定</button><button class=primary id=add>＋ 添加账号</button></header>
-<div class=row><input type=search placeholder="搜索名称或账号" id=q autocomplete=off><button id=wechat>微信导入</button></div><div id=list></div>
-<details class=wide><summary>备份与恢复</summary><nav><button id=backup>加密备份</button><button id=merge>导入备份</button></nav><p>账号仅存本机。换手机前请备份。短暂切换应用或刷新可保持解锁。闲置 3 分钟后自动锁定。剪贴板可能保留复制的内容。</p></details></div>
+<div class=row><input type=search placeholder="搜索名称或账号" id=q autocomplete=off><button id=wechat>微信导入</button></div><nav id=tabs aria-label="账号分类"></nav><button id=batch>批量归类</button><div hidden class=row id=bulk><div class=row><select aria-label="选择分类" id=bulkGroup></select><button type=button id=bulkGroupNew>＋ 新分类</button></div><button class=primary id=move>移动</button></div><div id=list></div>
+<details class=wide><summary>使用说明</summary><p>仅存本机，闲置 3 分钟后自动锁定。剪贴板可能保留复制的内容。</p><button id=merge>导入旧版文件</button></details></div>
 <input type=file hidden id=file>
 <dialog id=modal><form id=edit autocomplete=off><h2 id=heading></h2>
 <label for=site>名称</label><input id=site required placeholder="例如 家里 Wi-Fi">
 <label for=user>账号</label><input id=user placeholder="手机号、邮箱或用户名">
 <label for=pw>密码</label><div class=row><input id=pw type=password required autocomplete=off><button type=button id=show>显示</button><button type=button id=gen>生成</button></div>
-<nav><button type=button class=red id=del>删除</button><span class=grow></span><button type=button id=cancel>取消</button><button class=primary>保存</button></nav></form></dialog>
-<dialog id=box><form id=transfer autocomplete=off><h2 id=action></h2><p id=info></p><input required id=pass type=password placeholder="备份口令"><input class=wide id=verify type=password placeholder="再次输入备份口令"><nav><button type=button id=back>取消</button><button class=primary>继续</button></nav></form></dialog>
+<label for=group>分类</label><div class=row><select aria-label="选择分类" id=group></select><button type=button id=groupNew>＋ 新分类</button></div><nav><button type=button class=red id=del>删除</button><span class=grow></span><button type=button id=cancel>取消</button><button class=primary>保存</button></nav></form></dialog>
+<dialog id=box><form id=transfer autocomplete=off><h2 id=action></h2><p id=info></p><input required id=pass type=password placeholder="备份口令"><nav><button type=button id=back>取消</button><button class=primary>继续</button></nav></form></dialog>
 <dialog id=chat><h2>微信导入</h2><div id=source><p>支持一行、分行和多组混排。没有标签的记录请核对后勾选。只在本机识别，可短暂切换到微信继续复制，闲置 3 分钟锁定后会清空草稿。</p>
 <details><summary>查看支持的格式</summary><p style="white-space:pre-line">视频会员 账号小明 密码abc123
 邮箱 user=demo pwd=abc123
 网盘 | demo | abc123
 购物，demo，abc123
 也可以分三行写名称、账号、密码。无标签时建议用空行分组，账号请包含字母或数字。</p></details><label for=chatText>粘贴聊天记录</label><textarea id=chatText autocomplete=off autocorrect=off spellcheck=false placeholder="爱奇艺&#10;账号：手机号或邮箱&#10;密码：对应密码"></textarea></div>
-<p id=report role=status></p><div id=preview></div><nav><button id=quitChat>取消</button><button id=scan>识别并预览</button><button class=primary hidden id=applyChat></button></nav></dialog><div role=status id=msg popover=manual></div></main>
+<p id=report role=status></p><div hidden id=chatGroupBox><label for=chatGroup>选中账号的分类</label><div class=row><select aria-label="选择分类" id=chatGroup></select><button type=button id=chatGroupNew>＋ 新分类</button></div></div><div id=preview></div><nav><button id=quitChat>取消</button><button id=scan>识别并预览</button><button class=primary hidden id=applyChat></button></nav></dialog><div role=status id=msg popover=manual></div></main>
 <script>
 'use strict';
 const $=id=>document.getElementById(id),v=id=>$(id).value,store='double-key-mobile-v1',enc=new TextEncoder(),random=n=>crypto.getRandomValues(new Uint8Array(n)),b64=a=>btoa(Array.from(a,x=>String.fromCharCode(x)).join('')),bytes=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
@@ -109,7 +110,7 @@ async function startVault(){
 }
 function lock(){
 discard();
-deadline=0;resetChat();session++;key=null;rows=[];incoming=null;clearTimeout(timer);
+deadline=0;resetGroups();resetChat();session++;key=null;rows=[];incoming=null;clearTimeout(timer);
 for(const d of document.querySelectorAll('dialog'))d.close();
 for(const f of document.forms)f.reset();
 $('list').replaceChildren();$('q').value='';$('desk').hidden=true;$('gate').hidden=false;
@@ -160,45 +161,91 @@ $('login').reset()})
 function node(tag,t){const n=document.createElement(tag);n.textContent=t;return n}
 function button(t,fn){const b=node('button',t);b.onclick=fn;return b}
 async function copy(t){try{await navigator.clipboard.writeText(t);tell('已复制到剪贴板')}catch{tell('复制受限，请点编辑后手动复制')}}
+let activeGroup='全部',groupMode=false;
+const defaults=['生活','工作','购物','影音','其他','未分类'],picked=new Set();
+const groupOf=r=>typeof r?.group==='string'&&r.group.trim()?r.group:'未分类';
+function groups(){return [...new Set([...defaults,...rows.map(groupOf)])]}
+function choices(id,selected){
+ const select=$(id);select.replaceChildren();
+ for(const g of groups())select.add(new Option(g,g));
+ select.value=selected==='全部'?'未分类':selected
+}
+function newGroup(id){
+ const g=prompt('输入分类名称，最多 12 个字')?.trim();
+ if(!g)return;
+ if(g==='全部'||g.length>12)return tell('请换一个不超过 12 个字的分类名');
+ if(!Array.from($(id).options).some(o=>o.value===g))$(id).add(new Option(g,g));
+ $(id).value=g
+}
+function resetGroups(){
+ activeGroup='全部';groupMode=false;picked.clear();
+ for(const id of ['tabs','group','chatGroup','bulkGroup'])$(id).replaceChildren()
+}
+function updatePicked(){
+ $('move').disabled=!picked.size;$('move').textContent='移动 ('+picked.size+')'
+}
+function tabs(){
+ const options=['全部',...groups()];
+ if(!options.includes(activeGroup))activeGroup='全部';
+ $('tabs').replaceChildren(...options.map(g=>{
+ const n=g==='全部'?rows.length:rows.filter(r=>groupOf(r)===g).length;
+ const b=button(g+' '+n,()=>{activeGroup=g;picked.clear();render()});
+ b.setAttribute('aria-pressed',String(g===activeGroup));return b
+ }));
+ $('bulk').hidden=!groupMode;$('batch').hidden=!rows.length;
+ $('batch').textContent=groupMode?'退出归类':'批量归类';updatePicked()
+}
+$('batch').onclick=()=>{groupMode=!groupMode;picked.clear();choices('bulkGroup',activeGroup);render()};
+$('move').onclick=async()=>{
+ if(busy||!picked.size)return;
+ busy=true;
+ try{
+ const g=v('bulkGroup'),a=rows.map((r,i)=>picked.has(i)?{...r,group:g}:r);
+ groupMode=false;picked.clear();activeGroup=g;$('q').value='';await save(a);tell('分类已更新')
+ }catch{tell('未保存，请重新选择')}finally{busy=false}
+};
+for(const id of ['group','chatGroup','bulkGroup'])$(id+'New').onclick=()=>newGroup(id);
+
 function render(){
+tabs();
 const l=$('list');l.replaceChildren();
 rows.forEach((r,i)=>{
+if(activeGroup!=='全部'&&activeGroup!==groupOf(r))return;
 if(![r.site,r.user].join(' ').toLowerCase().includes(v('q').trim().toLowerCase()))return;
-const a=node('article',''),d=node('div','');a.className='row';d.className='grow';d.append(node('strong',r.site),node('small',(r.user||'无账号')));a.append(d);
+const a=node('article',''),d=node('div','');a.className='row';d.className='grow';d.append(node('strong',r.site),node('small',(r.user||'无账号')+' · '+groupOf(r)));
+if(groupMode){
+ const cb=node('input','');cb.type='checkbox';cb.checked=picked.has(i);cb.setAttribute('aria-label','选择 '+r.site);
+ cb.onchange=()=>{if(cb.checked)picked.add(i);else picked.delete(i);updatePicked()};
+ a.append(cb,d);a.onclick=e=>{if(e.target!==cb)cb.click()};l.append(a);return
+}
+a.append(d);
 if(r.user)a.append(button('复制账号',()=>copy(r.user)));
 a.append(button('复制密码',()=>copy(r.pw)),button('编辑',()=>edit(i)));l.append(a)});
-if(!l.children.length)l.append(node('article',rows.length?'没有匹配的账号，试试其他关键词。':'还没有账号。点击「添加账号」，从最常用的开始。'))}
+if(!l.children.length)l.append(node('article',v('q')?'没有匹配的账号。':activeGroup!=='全部'?'这个分类还没有账号。可以添加账号，或到「全部」批量归类。':'还没有账号。点击「添加账号」，从最常用的开始。'))}
 $('q').oninput=render;
-function edit(i){current=i;$('edit').reset();$('pw').type='password';$('show').textContent='显示';$('heading').textContent=i<0?'添加账号':'编辑账号';$('del').hidden=i<0;
+function edit(i){current=i;$('edit').reset();choices('group',i<0?activeGroup:groupOf(rows[i]));$('pw').type='password';$('show').textContent='显示';$('heading').textContent=i<0?'添加账号':'编辑账号';$('del').hidden=i<0;
 if(i>=0)for(const f of ['site','user','pw'])$(f).value=rows[i][f];$('modal').showModal()}
 $('add').onclick=()=>edit(-1);$('cancel').onclick=()=>$('modal').close();$('modal').onclose=()=>$('edit').reset();
 $('show').onclick=()=>{$('pw').type=$('pw').type==='text'?'password':'text';$('show').textContent=$('pw').type==='text'?'隐藏':'显示'};
 $('gen').onclick=()=>{if(!v('pw')||confirm('替换输入框内的密码？保存后还需在对应网站修改密码。'))$('pw').value=b64(random(18))};
-submit('edit',async()=>{if(!v('site').trim())return tell('请填写名称');const a=rows.slice();a.splice(Math.max(current,0),current<0?0:1,{site:v('site').trim(),user:v('user'),pw:v('pw'),owner:rows[current]?.owner||'自己',note:rows[current]?.note||''});$('q').value='';await save(a);$('modal').close();tell('已加密保存，请及时备份')});
-$('del').onclick=async()=>{if(!busy&&confirm('确定删除这条记录？删除后只能从旧备份恢复。')){busy=true;try{await save(rows.filter((_,i)=>i!==current));$('modal').close()}catch{tell('删除失败')}finally{busy=false}}};
-function download(str,name){const a=node('a','');a.href=URL.createObjectURL(new Blob([str],{type:'application/octet-stream'}));a.download=name+'-'+Date.now()+'.vault';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)}
-$('backup').onclick=()=>transfer(null);
+submit('edit',async()=>{if(!v('site').trim())return tell('请填写名称');const a=rows.slice();a.splice(Math.max(current,0),current<0?0:1,{site:v('site').trim(),user:v('user'),pw:v('pw'),group:v('group'),owner:rows[current]?.owner||'自己',note:rows[current]?.note||''});groupMode=false;picked.clear();if(activeGroup!=='全部')activeGroup=v('group');$('q').value='';await save(a);$('modal').close();tell('已保存')});
+$('del').onclick=async()=>{if(!busy&&confirm('确定删除这条记录？删除后无法撤销。')){busy=true;try{await save(rows.filter((_,i)=>i!==current));$('modal').close()}catch{tell('删除失败')}finally{busy=false}}};
 function transfer(str){
-incoming=str;$('transfer').reset();$('verify').hidden=!!str;
-$('pass').minLength=12;$('action').textContent=!str?'加密备份':'导入备份';
-$('info').textContent=!str?'备份可在其他设备打开，请单独设置至少 12 个字符的备份口令。':'输入备份口令或旧版主密码。导入将保留已有记录，跳过完全重复的账号。';
+incoming=str;$('transfer').reset();
+$('pass').minLength=12;$('action').textContent='导入旧版文件';
+$('info').textContent='请输入旧文件的备份口令或旧版主密码。已有记录会保留，重复项会跳过。';
 $('box').showModal()}
-$('restore').onclick=$('merge').onclick=()=>$('file').click();
+$('merge').onclick=()=>$('file').click();
 $('file').onchange=async()=>{const f=$('file').files[0];$('file').value='';if(f){const str=await f.text();if(!str)return tell('文件为空');if(!key){pendingFile=str;return tell('解锁后继续导入')}transfer(str)}};
 $('back').onclick=()=>$('box').close();$('box').onclose=()=>$('transfer').reset();
 submit('transfer',async()=>{
 const p=v('pass'),id=session;
-if(!incoming){
-if(p!==v('verify'))return tell('两次口令不一致');
-const s=b64(random(16)),out=await seal(rows.map(({site,user,pw})=>({site,user,pw,owner:'自己',note:''})),await derive(p,s),s);
-if(id===session)download(out,'双钥账号备份')
-}else{
 const a=await openFile(incoming,p);if(id!==session)return;
 const data=rows.slice();for(const r of a.data)if(!data.some(x=>['site','user','pw'].every(f=>x[f]===r[f])))data.push({...r,owner:'自己',note:''});
 if(!confirm('导入 '+(data.length-rows.length)+' 条记录？仅导入名称、账号和密码。'))return;
-$('q').value='';await save(data);tell('已导入')}
+$('q').value='';groupMode=false;picked.clear();activeGroup='全部';await save(data);tell('已导入')
 $('box').close()});
-$('restore').remove();
+
 document.addEventListener('visibilitychange',checkIdle);
 addEventListener('pageshow',checkIdle);
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();promptInstall=e});
@@ -296,6 +343,7 @@ function classify(items,existing){
  return unique
 }
 function resetChat(){
+ $('chatGroupBox').hidden=true;
  $('chatText').value='';$('preview').replaceChildren();$('report').textContent='';
  $('applyChat').hidden=true;$('source').hidden=false;$('scan').textContent='识别并预览';
  $('applyChat').onclick=null
@@ -310,7 +358,7 @@ $('scan').onclick=()=>{
  const {out,partial}=parseChat(v('chatText')),items=classify(out,rows);
  const count=items.filter(i=>i.conflict).length;
  $('report').textContent='可导入 '+items.length+' 条，跳过重复 '+(out.length-items.length)+' 条。'+(partial?'有 '+partial+' 处信息不全，请检查原文。':'')+(count?'同名同账号有不同密码，默认不选。勾选会另存，保留原记录。':'')+(!items.length?'请核对名称、账号和密码是否齐全。':'');
- if(!items.length)return;
+ if(!items.length)return;choices('chatGroup',activeGroup);$('chatGroupBox').hidden=false;
  $('source').hidden=true;$('scan').textContent='修改原文';
  const update=()=>{
   const n=items.filter(i=>i.check.checked).length;
@@ -329,12 +377,12 @@ $('scan').onclick=()=>{
  $('applyChat').hidden=false;update();
  $('applyChat').onclick=async()=>{
   if(busy||!key)return;
-  const selected=items.filter(i=>i.check.checked).map(({x:{site,user,pw,owner,note}})=>({site,user,pw,owner,note}));
+  const selected=items.filter(i=>i.check.checked).map(({x:{site,user,pw,owner,note}})=>({site,user,pw,owner,note,group:v('chatGroup')}));
   if(!selected.length)return;
   busy=true;
   try{
-   $('q').value='';await save([...selected,...rows]);$('chat').close();
-   if(confirm('已加密保存 '+selected.length+' 条。现在导出全部账号的加密备份吗？'))transfer(null)
+   $('q').value='';picked.clear();groupMode=false;if(activeGroup!=='全部')activeGroup=v('chatGroup');await save([...selected,...rows]);$('chat').close();
+   tell('已保存 '+selected.length+' 条账号')
   }catch{tell('未能保存，请检查剩余空间或重新解锁')}finally{busy=false}
  }
 };

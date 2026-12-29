@@ -23,7 +23,7 @@
 <label for=pw>密码</label><div class=row><input id=pw type=password required autocomplete=off><button type=button id=show>显示</button><button type=button id=gen>生成</button></div>
 <nav><button type=button class=red id=del>删除</button><span class=grow></span><button type=button id=cancel>取消</button><button class=primary>保存</button></nav></form></dialog>
 <dialog id=box><form id=transfer autocomplete=off><h2 id=action></h2><p id=info></p><input required id=pass type=password placeholder="备份口令"><input class=wide id=verify type=password placeholder="再次输入备份口令"><nav><button type=button id=back>取消</button><button class=primary>继续</button></nav></form></dialog>
-<dialog id=chat><h2>微信导入</h2><div id=source><p>在微信里复制连续的三条消息或整段文字，一次可粘贴多组。只在本机识别，切到后台会清空未保存的内容。</p>
+<dialog id=chat><h2>微信导入</h2><div id=source><p>在微信里复制连续的三条消息或整段文字，一次可粘贴多组。账号和密码后可以省略冒号。只在本机识别，切到后台会清空未保存的内容。</p>
 <label for=chatText>粘贴聊天记录</label><textarea id=chatText autocomplete=off autocorrect=off spellcheck=false placeholder="爱奇艺&#10;账号：手机号或邮箱&#10;密码：对应密码"></textarea></div>
 <p id=report role=status></p><div id=preview></div><nav><button id=quitChat>取消</button><button id=scan>识别并预览</button><button class=primary hidden id=applyChat></button></nav></dialog><div role=status id=msg popover=manual></div></main>
 <script>
@@ -150,15 +150,20 @@ function parseChat(text){
  let site='',user='',partial=0,slash=false;
  for(let raw of text.split(/\r\n?|\n|\\n(?=账号|帐号|密码)/)){
   let line=raw.trim();
-  if(!line||header.test(line)||/^[-—=]{3,}$/.test(line))continue;
-  if(!/^(?:名称|平台|账号|帐号|用户名|密码|口令)\s*[:：]/.test(line))line=line.replace(stamp,'');
-  const a=line.match(/^(账号|帐号|用户名|密码|口令)\s*[:：]\s*(.*)$/);
+  const field=/^(登录账号|登录帐号|账号|帐号|用户名|登录密码|密码|口令)\s*[:：]?\s*(.*)$/;
+  if(!line||/^[-—=]{3,}$/.test(line))continue;
+  if(!field.test(line)&&! /^(名称|平台)\s*[:：]/.test(line)){
+   if(header.test(line))continue;
+   const rest=line.replace(stamp,'');
+   if(rest)line=rest;
+  }
+  const a=line.match(field);
   if(!a){
    if(user)partial++;
    user='';slash=line.endsWith('\\');
-   site=line.replace(/^(名称|平台)\s*[:：]\s*/,'').replace(/\\$/,'').trim();
+   site=line.replace(/^(名称|平台)\s*[:：]\s*/,'').replace(/\\$/,'').replace(/[:：]\s*$/,'').trim();
    if(site.length>50||/聊天记录如下|^以下是|[。！？]$/.test(site))site='';
-  }else if(/^(密码|口令)$/.test(a[1])){
+  }else if(/^(登录密码|密码|口令)$/.test(a[1])){
    if(site&&user&&a[2])out.push({site,user,pw:a[2],owner:'自己',note:''});
    else partial++;
    site=user='';slash=false;
